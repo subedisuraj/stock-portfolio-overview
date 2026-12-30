@@ -7,7 +7,7 @@ from datetime import date
 from portfolio import calc
 from portfolio.plain import trade_date
 
-# Renames and broker spellings found in the data. Shares look orphaned without them.
+# Common renames and broker spellings. Shares look orphaned without them.
 KNOWN_ALIASES = {
     "BRKB": ("BRK.B", "Fidelity's spelling"),
     "SYMC": ("GEN", "renamed"),
