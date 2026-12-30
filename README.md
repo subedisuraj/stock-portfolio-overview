@@ -4,16 +4,16 @@ One private, read-only dashboard over your Robinhood, Fidelity and E*Trade accou
 phone. It never places trades.
 
 <table><tr>
-<td align="center" valign="top"><img src="mockup/1-overview.png" alt="Overview"><br>Overview</td>
-<td align="center" valign="top"><img src="mockup/2-overview-margin-open.png" alt="Margin, opened up"><br>Margin, opened up</td>
-<td align="center" valign="top"><img src="mockup/3-hold-to-explain.png" alt="Hold to explain"><br>Hold to explain</td>
+<td align="center" valign="top"><img src="mockup/overview.png" alt="Overview"><br>Overview</td>
+<td align="center" valign="top"><img src="mockup/overview-margin-open.png" alt="Margin, opened up"><br>Margin, opened up</td>
+<td align="center" valign="top"><img src="mockup/hold-to-explain.png" alt="Hold to explain"><br>Hold to explain</td>
 </tr><tr>
-<td align="center" valign="top"><img src="mockup/4-sold.png" alt="Sold"><br>Sold</td>
-<td align="center" valign="top"><img src="mockup/5-sold-ticker-history.png" alt="History of one ticker"><br>History of one ticker</td>
-<td align="center" valign="top"><img src="mockup/6-holdings.png" alt="Holdings"><br>Holdings</td>
+<td align="center" valign="top"><img src="mockup/sold.png" alt="Sold"><br>Sold</td>
+<td align="center" valign="top"><img src="mockup/sold-ticker-history.png" alt="History of one ticker"><br>History of one ticker</td>
+<td align="center" valign="top"><img src="mockup/holdings.png" alt="Holdings"><br>Holdings</td>
 </tr><tr>
-<td align="center" valign="top"><img src="mockup/7-alerts.png" alt="Alerts"><br>Alerts</td>
-<td align="center" valign="top" colspan="2"><img src="mockup/8-pc-view.png" alt="PC view"><br>On a PC</td>
+<td align="center" valign="top"><img src="mockup/alerts.png" alt="Alerts"><br>Alerts</td>
+<td align="center" valign="top" colspan="2"><img src="mockup/pc-view.png" alt="PC view"><br>On a PC</td>
 </tr></table>
 
 The tickers in these pictures are real, but every price, trade and amount is made up. Nothing here says anything about the real companies.
