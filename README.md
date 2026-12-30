@@ -3,12 +3,18 @@
 One private, read-only dashboard over your Robinhood, Fidelity and E*Trade accounts. It runs on your own Windows PC and opens on your
 phone. It never places trades.
 
-<p>
-<img src="mockup/1-overview.png" width="24%" alt="Overview with total value, chart and profit by broker">
-<img src="mockup/4-sold.png" width="24%" alt="Sold tickers and how they moved since">
-<img src="mockup/6-holdings.png" width="24%" alt="Holdings with days until long-term">
-<img src="mockup/7-alerts.png" width="24%" alt="Fallen stocks and possible wash sales">
-</p>
+<table><tr>
+<td align="center" valign="top"><img src="mockup/1-overview.png" alt="Overview"><br>Overview</td>
+<td align="center" valign="top"><img src="mockup/2-overview-margin-open.png" alt="Margin, opened up"><br>Margin, opened up</td>
+<td align="center" valign="top"><img src="mockup/3-hold-to-explain.png" alt="Hold to explain"><br>Hold to explain</td>
+</tr><tr>
+<td align="center" valign="top"><img src="mockup/4-sold.png" alt="Sold"><br>Sold</td>
+<td align="center" valign="top"><img src="mockup/5-sold-ticker-history.png" alt="History of one ticker"><br>History of one ticker</td>
+<td align="center" valign="top"><img src="mockup/6-holdings.png" alt="Holdings"><br>Holdings</td>
+</tr><tr>
+<td align="center" valign="top"><img src="mockup/7-alerts.png" alt="Alerts"><br>Alerts</td>
+<td align="center" valign="top" colspan="2"><img src="mockup/8-pc-view.png" alt="PC view"><br>On a PC</td>
+</tr></table>
 
 Every number in these pictures is made up, and so are the companies.
 
@@ -19,28 +25,81 @@ Every number in these pictures is made up, and so are the companies.
 
 Hold any number for half a second to see what it means. On a PC, right-click it.
 
-## Try it without any keys
+## Before you start
 
-You need Windows, Python 3.12 and Node 22 or newer. In PowerShell, in this folder:
+You need a Windows PC and these three free programs:
 
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
-```
+| Program | Why | Get it |
+|---|---|---|
+| Git | Downloads the code | https://git-scm.com/download/win |
+| Python 3.12 | Runs the app. Tick "Add python.exe to PATH" in the installer | https://www.python.org/downloads |
+| Node 22 or newer | Builds the screens | https://nodejs.org |
 
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts\demo.ps1
-```
+Every command below goes into PowerShell, in the project folder.
 
-Then open http://127.0.0.1:8789. This is a made-up portfolio.
+## Try it with made-up data (no accounts, no keys)
+
+1. Download the code and go into its folder:
+
+   ```powershell
+   git clone https://github.com/subedisuraj/stock-portfolio-overview.git
+   cd stock-portfolio-overview
+   ```
+
+2. Install what it needs. This takes a few minutes and happens once:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
+   ```
+
+3. Start the demo, then open http://127.0.0.1:8789:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File scripts\demo.ps1
+   ```
+
+Press Ctrl+C in PowerShell to stop it.
 
 ## Set it up with your own accounts
 
-1. Run `scripts\setup.ps1` if you haven't. It creates `.env` from `.env.example`.
-2. Fill in `.env`. The file says where to get each value. Only the two SnapTrade keys are needed. The rest add prices, alerts, phone access and backups.
-3. Run `scripts\step1.ps1`. It syncs twice, checks the result, and adds a daily sync at 6:30 PM to Task Scheduler.
-4. Run `scripts\run.ps1` and open http://127.0.0.1:8787.
+1. **Connect your brokers.** Make a Personal account at [SnapTrade](https://dashboard.snaptrade.com), connect Robinhood, Fidelity or E*Trade
+   there as read-only, and copy your client ID and consumer key from its API key page.
 
-Past prices arrive 45 tickers at a time because of Tiingo's free limit. The daily sync does this by itself, or run `python -m portfolio prices` once an hour.
+2. **Fill in `.env`.** Setup made this file for you. Open it and paste each value right after its `=`.
+   **[Getting your keys](docs/API-KEYS.md)** shows where to get each one, step by step:
+
+   ```powershell
+   notepad .env
+   ```
+
+   | Value | Needed? | What it adds |
+   |---|---|---|
+   | `SNAPTRADE_CLIENT_ID`, `SNAPTRADE_CONSUMER_KEY` | **Yes** | Your accounts, holdings and trades |
+   | `FINNHUB_API_KEY` | Recommended, free | Live prices, and company news for alerts |
+   | `TIINGO_API_KEY` | Recommended, free | Past prices and splits, for margin and alerts |
+   | `APP_PASSWORD`, `PHONE_HOST` | For the phone | See [On your phone](#on-your-phone) |
+   | `CLAUDE_READS`, `NTFY_TOPIC` | For alerts | See [Alerts](#alerts) |
+   | `BACKUP_COPY_DIR` | Optional | A second backup in Google Drive |
+
+   `.env` stays on your PC. Git ignores it, so your keys are never uploaded.
+
+3. **Load your data.** This reads your accounts twice to check that nothing is counted double, and sets up a daily sync at 6:30 PM. Open PowerShell
+   as administrator for this one, because Windows asks for that to add a daily task:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File scripts\step1.ps1
+   ```
+
+   Its third check says WAITING until the daily sync has run on a second day. That is normal.
+
+4. **Open the app** at http://127.0.0.1:8787 after starting it:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File scripts\run.ps1
+   ```
+
+Past prices arrive 45 tickers at a time because of Tiingo's free limit, so margin and alerts can take a few days to fill in. The daily sync does
+this by itself. To go faster, run `.venv\Scripts\python -m portfolio prices` once an hour.
 
 ### On your phone
 
@@ -82,6 +141,20 @@ turned off. The model name is the `claude_model` row in the `settings` table.
 This restores the newest backup into a throwaway copy and compares every total with the live data. To really restore, run `restore` with the
 file and `--yes`. The data that was there before is kept.
 
+## If something goes wrong
+
+| What you see | What to do |
+|---|---|
+| "python" or "npm" is not recognized | Install it from the table at the top, then open a new PowerShell window |
+| "SnapTrade keys are missing" | Fill in the two SnapTrade values in `.env` and save the file |
+| "Access is denied" when adding a scheduled task | Open PowerShell as administrator and run the script again |
+| An account is missing | Check that it's connected in SnapTrade, then run `.venv\Scripts\python -m portfolio sync` |
+| A change in `.env` does nothing | Restart the app |
+| A test alert doesn't show up | The topic in the ntfy app must match `NTFY_TOPIC` exactly, and the phone must allow notifications for ntfy |
+| The phone can't open the app | Check that the PC is on and awake, and that Tailscale is connected on both |
+
+The log is in `%LOCALAPPDATA%\PortfolioApp\logs`. It holds no keys or balances.
+
 ## Privacy and security
 
 - The app only answers on `127.0.0.1`. The phone reaches it through your private Tailscale network. Requests from Tailscale Funnel are refused.
@@ -112,7 +185,7 @@ Run them as `.venv\Scripts\python -m portfolio <command>`.
 
 - `portfolio/` is the Python side: `sync` saves raw data, `calc`, `margin` and `wash` work out results, `views` shapes each screen, `server` serves them.
 - `web/src/` is the React app. Rebuild it with `scripts\build-web.ps1`. Windows at least 960 px wide get the PC view.
-- [docs/RULES.md](docs/RULES.md) explains every calculation. `mockup/` has pictures of the demo and the design sources, which open in Claude's design canvas.
+- [docs/RULES.md](docs/RULES.md) explains every calculation. [mockup/](mockup) has every picture above and the design files behind the screens (`.dc.html`, for Claude's design canvas).
 - `scripts\preview.ps1` serves a throwaway copy of your real database on port 8788.
 
 ```powershell

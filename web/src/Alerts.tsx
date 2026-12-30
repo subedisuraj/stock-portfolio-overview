@@ -45,7 +45,7 @@ export function Alerts() {
           {(all ? data.hits : data.hits.slice(0, FIRST)).map((h) => <Hit key={h.symbol} h={h} />)}
           {!data.hits.length && <div className="empty">Nothing you traded in the last 2 years is down that much.</div>}
           {data.hits.length > FIRST && !all && <button type="button" className="pill" onClick={() => setAll(true)}>Show all {data.hits.length}</button>}
-          {!data.claude && data.hits.length > 0 && <div className="note">Set CLAUDE_READS=yes in .env on your PC to get a short read on each one.</div>}
+          {!data.claude && data.hits.some((h) => !h.read) && <div className="note">Set CLAUDE_READS=yes in .env on your PC to get a short read on each one.</div>}
           {data.claude && !data.phone && <div className="note">Add an ntfy topic to .env on your PC to get these on your phone.</div>}
           {data.no_prices.length > 0 && <div className="note">No recent prices for {data.no_prices.join(', ')}.</div>}
         </>)}
