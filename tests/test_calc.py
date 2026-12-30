@@ -82,12 +82,12 @@ def test_fills_of_one_day_are_one_trade_and_sold_numbers():
     assert row.sales == 2 and row.last.units == 4 and row.last.price == 25 and row.profit == 70
     assert row.change_pct() == D("0.2") and row.change_dollars() == -20
     assert row.first.units == 1 and row.change_dollars("first") == -10
-    assert [net for _, net in calc.ticker_history(book, "A", "YTD", TODAY)] == [70, 10, 0]
+    assert [net for _, net in calc.ticker_history(book, "A", "YTD", TODAY)[0]] == [70, 10, 0]
 
 
 def test_reinvested_dividends_count_as_cost_but_are_not_listed():
     _, book = make([("rh", "2026-02-01", "BUY", "A", 1, -10), ("rh", "2026-03-01", "REI", "A", 1, -4), ("rh", "2026-04-01", "SELL", "A", -2, 20)])
-    events = calc.ticker_history(book, "A", "YTD", TODAY)
+    events, _ = calc.ticker_history(book, "A", "YTD", TODAY)
     assert [t.side for t, _ in events] == ["S", "B"] and events[0][1] == 6
 
 
@@ -97,6 +97,26 @@ def test_sold_rows_merge_brokers_and_use_the_latest_sale():
     row, = calc.sold_rows(book, "YTD", TODAY, {})
     assert row.last.broker == "E*Trade" and row.profit == 30 and row.change_dollars() is None
     assert calc.sold_rows(book, "YTD", TODAY, {}, "Robinhood")[0].profit == 10
+
+
+def test_sold_starts_at_the_first_buy_in_the_range():
+    _, book = make([("et", "2025-11-10", "BUY", "A", 10, -100), ("et", "2026-05-11", "SELL", "A", -10, 300),      # bought before the range
+                    ("rh", "2025-11-20", "BUY", "A", 1, -10), ("rh", "2026-04-14", "BUY", "A", 5, -100), ("rh", "2026-09-09", "SELL", "A", -6, 200),
+                    ("rh2", "2025-11-10", "BUY", "B", 1, -10), ("rh2", "2026-02-01", "REI", "B", 1, -10), ("rh2", "2026-03-01", "SELL", "B", -2, 50)])
+    row, = calc.sold_rows(book, "YTD", TODAY, {})                       # B has only a reinvested dividend, so it isn't listed
+    assert row.symbol == "A" and row.sales == 1 and round(row.profit, 9) == 90
+    assert [(t.side, t.broker, round(net, 9)) for t, net in calc.ticker_history(book, "A", "YTD", TODAY)[0]] == [("S", "Robinhood", 90), ("B", "Robinhood", 0)]
+    assert calc.sold_rows(book, "YTD", TODAY, {}, "E*Trade") == [] and calc.ticker_history(book, "A", "YTD", TODAY, "E*Trade") == ([], True)
+    assert calc.sold_rows(book, "2Y", TODAY, {}, "E*Trade")[0].profit == 200      # the longer range has its buy
+    assert calc.realized(book, "YTD", TODAY).total.quantize(D("0.01")) == 320               # the Overview still counts everything
+
+
+def test_show_earlier_goes_back_to_an_older_buy_and_skips_empty_years():
+    _, book = make([("rh", "2020-01-05", "SELL", "A", -1, 9), ("rh", "2020-02-01", "BUY", "A", 1, -10), ("rh", "2020-03-01", "SELL", "A", -1, 15),
+                    ("rh", "2025-06-01", "BUY", "A", 2, -20), ("rh", "2026-01-15", "SELL", "A", -1, 30), ("rh", "2026-02-01", "BUY", "A", 1, -30)])
+    seen = [calc.ticker_history(book, "A", "YTD", TODAY, None, n) for n in range(4)]
+    assert [(len(events), more) for events, more in seen] == [(1, True), (3, True), (5, False), (5, False)]
+    assert all(events[-1][0].side == "B" for events, _ in seen) and [events[0][1] for events, _ in seen[:3]] == [0, 20, 25]
 
 
 def test_splits_and_renames():

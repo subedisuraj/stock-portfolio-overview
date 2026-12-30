@@ -12,7 +12,7 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Annotated, Literal
 
-from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request, Response
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -140,8 +140,8 @@ def create_app(settings: Settings, today: Callable[[], date] = today_central,
         return with_prices(views.sold, conn, range, today(), pick(broker))
 
     @app.get("/api/sold/{symbol}")
-    def history(conn: Conn, symbol: str, range: Range = "YTD", broker: Broker = "All"):
-        return views.history(conn, symbol, range, today(), pick(broker))
+    def history(conn: Conn, symbol: str, range: Range = "YTD", broker: Broker = "All", earlier: Annotated[int, Query(ge=0, le=50)] = 0):
+        return views.history(conn, symbol, range, today(), pick(broker), earlier)
 
     @app.get("/api/holdings")
     def holdings(conn: Conn, broker: Broker = "All"):

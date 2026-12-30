@@ -46,14 +46,14 @@ export const overviewTips = (tiers: Tier[]) => {
 export const soldTips: Record<string, string> = {
   "Time range": "Shows tickers you sold in this period. YTD means since January 1.",
   "Broker": "Show sales from one broker, or all of them together.",
-  "Total profit": "Realized profit from every sale in this time range and broker. Sales with no cost on file are left out.",
+  "Total profit": "Realized profit from the sales listed here. Sales before a ticker's first buy in this time range, and sales with no cost on file, are left out.",
   "Ticker": "A stock or fund you sold, with the broker, date and number of shares for the sale being shown. Tap a row for its full history. Tap the heading to sort by name.",
   "Last sold at": "Top: the price per share in your most recent sale in this time range. Below: the price now. Tap the heading to switch to your first sale.",
   "Change since": "Top: how far the price has moved since that sale. Below: what that means for the shares you sold. Orange minus is profit you missed by selling early. Blue plus is money you saved by selling.",
-  "Your profit or loss": "What you actually made or lost on this ticker, across every sale in this time range.",
+  "Your profit or loss": "What you actually made or lost on this ticker, across its sales since the first buy shown.",
   "Trade": "Each buy and sell of this ticker, newest first.",
   "This sale": "Profit or loss on that one sale. Buys have none.",
-  "Net so far": "Running total. It starts at zero with the oldest trade in this time range and adds each sale."
+  "Net so far": "Running total. It starts at zero with the first buy shown and adds each sale."
 }
 
 const holdings: Record<string, string> = {

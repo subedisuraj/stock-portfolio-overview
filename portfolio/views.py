@@ -102,8 +102,8 @@ def live_symbols(conn: sqlite3.Connection, today: date) -> list[str]:
     kinds = {r["symbol"] for r in conn.execute(
         "SELECT DISTINCT coalesce(s.symbol, t.symbol) AS symbol FROM transactions t LEFT JOIN symbol_aliases s ON s.alias = t.symbol "
         "WHERE t.instrument_kind IN ('stock','etf','adr') AND t.symbol IS NOT NULL")}
-    rows = calc.sold_rows(calc.build_book(calc.load_fills(conn, today)), "5Y", today, {})
-    return list(dict.fromkeys([p["symbol"] for p in held] + [r.symbol for r in rows if r.symbol in kinds]))
+    sales = calc.sales_in(calc.build_book(calc.load_fills(conn, today)), "5Y", today)
+    return list(dict.fromkeys([p["symbol"] for p in held] + [t.symbol for t in reversed(sales) if t.symbol in kinds]))
 
 
 def has_usable_cost(p: dict) -> bool:
@@ -279,21 +279,23 @@ def sold(conn: sqlite3.Connection, name: str, today: date, broker: str | None, q
     book = calc.build_book(calc.load_fills(conn, today))
     prices = prices_now(conn, latest_positions(conn, quotes), quotes)
     split_checked = {r["symbol"] for r in conn.execute("SELECT symbol FROM price_checks")}
-    rows = []
-    for r in calc.sold_rows(book, name, today, prices, broker):
+    rows, sales = [], calc.sold_rows(book, name, today, prices, broker)
+    total = sum((r.profit for r in sales if r.profit is not None), ZERO)
+    for r in sales:
         rows.append({"symbol": r.symbol, "sales": r.sales, "profit": num(r.profit), "price_now": num(r.price_now), **{
             which: {**_trade(getattr(r, which)), "change_pct": num(r.change_pct(which)), "change": num(r.change_dollars(which))}
             for which in ("last", "first")}})
-    return {"range": name, "status": status(conn), "total": num(calc.realized(book, name, today, broker).total), "rows": rows,
+    return {"range": name, "status": status(conn), "total": num(total), "rows": rows,
+            "left_out": num(calc.realized(book, name, today, broker).total - total),
             "splits_unchecked": sorted(r["symbol"] for r in rows if r["price_now"] is not None and r["symbol"] not in split_checked)}
 
 
-def history(conn: sqlite3.Connection, symbol: str, name: str, today: date, broker: str | None) -> dict:
+def history(conn: sqlite3.Connection, symbol: str, name: str, today: date, broker: str | None, earlier: int = 0) -> dict:
     book = calc.build_book(calc.load_fills(conn, today))
-    events = calc.ticker_history(book, symbol, name, today, broker)
+    events, more = calc.ticker_history(book, symbol, name, today, broker, earlier)
     sales = [t for t, _ in events if t.side == "S"]
     known = [t.profit for t in sales if t.profit is not None]
-    return {"symbol": symbol, "sales": len(sales), "profit": num(sum(known, ZERO)) if known else None,
+    return {"symbol": symbol, "earlier": earlier, "more": more, "sales": len(sales), "profit": num(sum(known, ZERO)) if known else None,
             "events": [{**_trade(t), "side": t.side, "profit": num(t.profit), "net": num(net)} for t, net in events]}
 
 

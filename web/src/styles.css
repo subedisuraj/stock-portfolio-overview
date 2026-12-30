@@ -24,6 +24,7 @@ small { display: block; font-size: 13px; color: var(--dim); }
 .loading, .empty { padding: 32px 0; margin: 0; color: var(--dim); font-size: 15px; }
 .title { font-size: 28px; line-height: 34px; }
 .pill { min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 22px; font-size: 14px; font-weight: 500; color: var(--good); }
+.earlier { display: block; width: 100%; text-align: center; margin-top: 14px; }
 .pill:disabled { color: var(--dim); cursor: default; }
 .link { min-height: 44px; color: var(--good); font-weight: 500; white-space: nowrap; }
 

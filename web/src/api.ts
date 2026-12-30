@@ -18,9 +18,9 @@ export type Overview = {
 }
 export type Sale = { broker: string; day: string; units: number; price: number; change_pct: number | null; change: number | null }
 export type SoldRow = { symbol: string; sales: number; profit: number | null; price_now: number | null; last: Sale; first: Sale }
-export type Sold = { range: Range; status: Status; prices: Prices; total: number; rows: SoldRow[]; splits_unchecked: string[] }
+export type Sold = { range: Range; status: Status; prices: Prices; total: number; left_out: number; rows: SoldRow[]; splits_unchecked: string[] }
 export type History = {
-  symbol: string; sales: number; profit: number | null
+  symbol: string; earlier: number; more: boolean; sales: number; profit: number | null
   events: { broker: string; day: string; side: 'B' | 'S'; units: number; price: number; profit: number | null; net: number }[]
 }
 export type Holdings = {

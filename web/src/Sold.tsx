@@ -53,9 +53,10 @@ export function Sold({ symbol }: { symbol: string | null }) {
             </a>
           )
         })}
-        {data && rows.length === 0 && <div className="empty">No sales here in this period.</div>}
+        {data && rows.length === 0 && <div className="empty">Nothing bought and then sold here in this period.</div>}
         {!data && !error && <p className="loading">Loading…</p>}
         <div className="note">
+          Each ticker starts at its first buy in this period. Sales before that are left out here{data && Math.round(data.left_out) !== 0 && <> ({signed(data.left_out)})</>}, but still count on the Overview.{' '}
           Change since: the percentage is the price move. The dollars are for the shares in that one sale: orange minus means you sold too early, blue plus means selling was a good call.{' '}
           {data && data.prices ? <>A dash means the ticker has no US price, usually because it is no longer listed. <PriceTime prices={data.prices} status={data.status} /> </>
             : 'A dash means there is no price, because you no longer hold that ticker. '}
@@ -66,11 +67,12 @@ export function Sold({ symbol }: { symbol: string | null }) {
       </div>
     </Screen>
   )
-  return wide ? <div className="split">{list}{shown && <Ticker key={shown} symbol={shown} range={range} broker={broker} query={query} />}</div> : list
+  return wide ? <div className="split">{list}{shown && <Ticker key={shown + query} symbol={shown} range={range} broker={broker} query={query} />}</div> : list
 }
 
 function Ticker({ symbol, range, broker, query }: { symbol: string; range: Range; broker: Broker; query: string }) {
-  const { data, error } = useApi<History>(`/api/sold/${encodeURIComponent(symbol)}?${query}`)
+  const [earlier, setEarlier] = useState(0)
+  const { data, error } = useApi<History>(`/api/sold/${encodeURIComponent(symbol)}?${query}&earlier=${earlier}`)
   const known = data?.profit !== null
   return (
     <Screen tips={soldTips}>
@@ -78,7 +80,7 @@ function Ticker({ symbol, range, broker, query }: { symbol: string; range: Range
         <a className="back" href="#/sold">‹ All sold</a>
         <Notice error={error} />
         <div className="title-row"><h1 className="ticker-name grow">{symbol}</h1><div data-tip="Your profit or loss" className={`ticker-total ${tone(data?.profit ?? null)}`}>{data && profitText(data.profit)}</div></div>
-        <div className="quiet">{data && `${data.sales} ${data.sales === 1 ? 'sale' : 'sales'}, ${span(range)}${broker === 'All' ? ', all brokers' : ' at ' + broker}`}</div>
+        <div className="quiet">{data && `${data.sales} ${data.sales === 1 ? 'sale' : 'sales'}, ${data.earlier && data.events.length ? 'since ' + day(data.events[data.events.length - 1].day) : span(range)}${broker === 'All' ? ', all brokers' : ' at ' + broker}`}</div>
         <div className="cols small gap8"><span className="grow" data-tip="Trade">Trade</span><span className="w72" data-tip="This sale">This sale</span><span className="w80" data-tip="Net so far">Net so far</span></div>
       </div>
       <div className="scroll list">
@@ -90,7 +92,8 @@ function Ticker({ symbol, range, broker, query }: { symbol: string; range: Range
           </div>
         ))}
         {data && data.events.length === 0 && <div className="empty">No trades here in this period.</div>}
-        <div className="note">Net so far starts at zero with the oldest trade in this time range. Profit on each sale assumes your oldest shares were sold first. Reinvested dividends are not listed.</div>
+        {data?.more && <button type="button" className="pill earlier" disabled={data.earlier !== earlier && !error} onClick={() => setEarlier(data.earlier + 1)}>Show earlier</button>}
+        <div className="note">This starts at a buy in each account. Sales before that buy are left out. Profit on each sale assumes your oldest shares were sold first. Reinvested dividends are not listed.</div>
       </div>
     </Screen>
   )

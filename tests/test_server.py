@@ -37,7 +37,7 @@ def test_every_screen_answers_for_every_range_and_broker(app):
         assert app.get("/api/overview", params={"range": r}).status_code == 200
         for b in ("All", "Robinhood", "Fidelity", "E*Trade"):
             assert app.get("/api/sold", params={"range": r, "broker": b}).status_code == 200
-            assert app.get("/api/sold/WMT", params={"range": r, "broker": b}).status_code == 200
+            assert app.get("/api/sold/WMT", params={"range": r, "broker": b, "earlier": 1}).status_code == 200
     assert app.get("/api/holdings", params={"broker": "Fidelity"}).status_code == 200
     assert app.get("/api/overview", params={"range": "9Y"}).status_code == 422
     assert app.get("/api/nope").status_code == 404

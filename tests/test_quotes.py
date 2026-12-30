@@ -165,6 +165,7 @@ class Past:
 
 
 def test_past_prices_resume_after_the_hourly_limit_and_splits_adjust_old_sales(conn):
+    conn.execute("UPDATE transactions SET account_id = 'acc-rh-1' WHERE symbol = 'ACME'")      # the sales follow the buy
     price = {"ACME": Quote(D("700"), ny("2026-12-29T12:00"))}
     before = views.sold(conn, "YTD", TODAY, None, price)
     first = closes.update(conn, Past(stop_after=1), TODAY)

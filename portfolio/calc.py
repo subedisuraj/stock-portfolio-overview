@@ -259,9 +259,28 @@ class SoldRow:
         return None if self.price_now is None else (t.price - self.price_now) * t.units
 
 
+def from_first_buy(book: Book, start: date, today: date, broker: str | None = None) -> list[Trade]:
+    """Trades since start, each ticker starting at its first buy there. Earlier sales are left out: their buy is older than that.
+
+    Counted separately for each account, so all brokers together equal the brokers added up.
+    A reinvested dividend doesn't count as a first buy, because it isn't listed.
+    """
+    bought, out = set(), []
+    for t in book.trades:                       # oldest first, and a day's buys before its sales
+        if not start <= t.day <= today or broker not in (None, t.broker) or t.only_reinvested:
+            continue
+        if t.side == "B":
+            bought.add((t.account_id, t.symbol))
+        if (t.account_id, t.symbol) in bought:
+            out.append(t)
+    return out
+
+
 def sold_rows(book: Book, name: str, today: date, prices: dict[str, Decimal], broker: str | None = None) -> list[SoldRow]:
     by_symbol: dict[str, list[Trade]] = defaultdict(list)
-    for t in sales_in(book, name, today, broker):
+    for t in from_first_buy(book, range_start(name, today), today, broker):
+        if t.side != "S":
+            continue
         by_symbol[t.symbol].append(t)
     rows = []
     for symbol, sales in by_symbol.items():
@@ -272,17 +291,30 @@ def sold_rows(book: Book, name: str, today: date, prices: dict[str, Decimal], br
     return rows
 
 
-def ticker_history(book: Book, symbol: str, name: str, today: date, broker: str | None = None) -> list[tuple[Trade, Decimal]]:
-    """(trade, net so far), newest first. Net starts at zero with the oldest trade in the range.
+def ticker_history(book: Book, symbol: str, name: str, today: date, broker: str | None = None,
+                   earlier: int = 0) -> tuple[list[tuple[Trade, Decimal]], bool]:
+    """([(trade, net so far)], newest first, and whether there is more). Net starts at zero with the first buy shown.
 
+    Each step of earlier goes back another year, skipping years that add nothing. It always starts at a buy.
     Reinvested dividends still count toward cost, but as trades they are only clutter, so they are not listed.
     """
-    start, net, out = range_start(name, today), ZERO, []
-    for t in book.trades:
-        if t.symbol == symbol and not t.only_reinvested and start <= t.day <= today and broker in (None, t.broker):
-            net += t.profit or ZERO
-            out.append((t, net))
-    return out[::-1]
+    mine = Book(trades=[t for t in book.trades if t.symbol == symbol])
+    start, oldest = range_start(name, today), min((t.day for t in mine.trades), default=today)
+    shown, more = from_first_buy(mine, start, today, broker), False
+    while start > oldest:
+        start -= timedelta(days=365)
+        longer = from_first_buy(mine, start, today, broker)
+        if len(longer) == len(shown):
+            continue
+        if earlier <= 0:
+            more = True
+            break
+        shown, earlier = longer, earlier - 1
+    net, out = ZERO, []
+    for t in shown:
+        net += t.profit or ZERO
+        out.append((t, net))
+    return out[::-1], more
 
 
 # -- income ----------------------------------------------------------------------------

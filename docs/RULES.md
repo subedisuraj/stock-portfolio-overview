@@ -12,6 +12,7 @@ Money is kept as decimal text, never as floating point.
 
 ## Realized profit
 
+- The Sold tab starts each ticker at its first buy in the chosen period, separately for each account. Sales before that are left out there, but still count in the realized profit on the Overview. "Show earlier" in a ticker's history goes back a year at a time, again starting at a buy.
 - First in, first out, separately for each account. Buys, reinvested dividends and stock awards create lots. Sales use them up.
 - All fills of one ticker, account, day and side count as one trade at the average price.
 - Options, crypto and money market moves are left out.
