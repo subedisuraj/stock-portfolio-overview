@@ -1,0 +1,17 @@
+# Keys and local data. Never commit these.
+.env
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+data/
+backups/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# Real figures and originals. The app and its public tests work without them.
+private/
+tests/private/
+node_modules/
+web/dist/

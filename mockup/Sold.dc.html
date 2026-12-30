@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sold</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+*{scrollbar-width:none}
+a{color:#A7B3BF}a:hover{color:#EEF2F5}
+button{font:inherit;color:inherit}
+</style>
+</helmet>
+<div onPointerDown="{{down}}" onPointerMove="{{move}}" onPointerUp="{{up}}" onPointerCancel="{{up}}" onContextMenu="{{menu}}" onClickCapture="{{tap}}" style="position: relative; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; width: 390px; height: 844px; box-sizing: border-box; background: #0E1318; color: #EEF2F5; font-family: 'IBM Plex Sans', system-ui, sans-serif; font-variant-numeric: tabular-nums; display: flex; flex-direction: column">
+<sc-if value="{{list}}" hint-placeholder-val="{{ true }}">
+<div style="flex: none; padding: 24px 20px 0; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: flex-end">
+<div style="flex: 1"><h1 style="margin: 0; font-size: 28px; line-height: 34px; font-weight: 600">Sold</h1><div style="font-size: 14px; color: #A7B3BF">Tap a ticker for its history</div></div>
+<div data-tip="Total profit" style="text-align: right"><div style="font-size: 24px; line-height: 30px; font-weight: 600; color: {{totalColor}}">{{total}}</div><div style="font-size: 14px; color: #A7B3BF">{{totalLabel}}</div></div>
+</div>
+<div style="display: flex; background: #18212A; border-radius: 12px; padding: 3px">
+<sc-for list="{{platforms}}" as="p" hint-placeholder-count="4"><button data-tip="Broker" type="button" onClick="{{p.pick}}" aria-pressed="{{p.on}}" style="flex: {{p.grow}}; min-height: 44px; padding: 0; border: 0; border-radius: 9px; font-size: 14px; font-weight: 500; cursor: pointer; background: {{p.bg}}; color: {{p.fg}}">{{p.label}}</button></sc-for>
+</div>
+<div style="display: flex; gap: 6px">
+<sc-for list="{{ranges}}" as="p" hint-placeholder-count="5"><button data-tip="Time range" type="button" onClick="{{p.pick}}" aria-pressed="{{p.on}}" style="flex: 1; min-height: 44px; padding: 0; border: 1px solid {{p.line}}; border-radius: 22px; font-size: 14px; font-weight: 500; cursor: pointer; background: none; color: {{p.fg}}">{{p.label}}</button></sc-for>
+</div>
+<div style="display: flex; align-items: flex-end; font-size: 13px; line-height: 17px; color: #A7B3BF; padding-bottom: 8px; border-bottom: 1px solid #2A3540"><button data-tip="Ticker" type="button" onClick="{{h.s.tap}}" aria-label="{{h.s.aria}}" style="border: 0; background: none; padding: 0 0 8px; margin: 0 0 -8px; min-height: 44px; display: flex; align-items: flex-end; cursor: pointer; flex: 1; text-align: left; color: {{h.s.color}}"><span>Ticker {{h.s.arrow}}</span></button><button data-tip="Last sold at" type="button" onClick="{{flipSale}}" style="width: 96px; min-height: 44px; margin: 0 0 -8px; padding: 0 0 8px; border: 0; background: none; display: flex; flex-direction: column; align-items: flex-end; justify-content: flex-end; cursor: pointer"><span style="white-space: nowrap; font-weight: 600; color: #6FB5FF; text-decoration: underline; text-underline-offset: 3px">{{saleLabel}}</span><span>price now</span></button><button data-tip="Change since" type="button" onClick="{{h.d.tap}}" aria-label="{{h.d.aria}}" style="border: 0; background: none; padding: 0 0 8px; margin: 0 0 -8px; min-height: 44px; display: flex; align-items: flex-end; cursor: pointer; width: 62px; justify-content: flex-end; text-align: right; color: {{h.d.color}}"><span>Change<br>since {{h.d.arrow}}</span></button><button data-tip="Your profit or loss" type="button" onClick="{{h.g.tap}}" aria-label="{{h.g.aria}}" style="border: 0; background: none; padding: 0 0 8px; margin: 0 0 -8px; min-height: 44px; display: flex; align-items: flex-end; cursor: pointer; width: 84px; justify-content: flex-end; text-align: right; color: {{h.g.color}}"><span>Your profit<br>or loss {{h.g.arrow}}</span></button></div>
+</div>
+<div style="flex: 1; min-height: 0; overflow-y: auto; padding: 0 20px 16px">
+<sc-for list="{{rows}}" as="t" hint-placeholder-count="9">
+<button type="button" onClick="{{t.open}}" style="width: 100%; min-height: 74px; padding: 0; border: 0; border-bottom: 1px solid #202A33; background: none; display: flex; align-items: center; text-align: left; font-size: 15px; cursor: pointer">
+<span data-tip="Ticker" style="flex: 1; min-width: 0"><span style="display: block; font-size: 16px; font-weight: 600">{{t.s}}</span><span style="display: block; font-size: 13px; color: #A7B3BF; white-space: nowrap">{{t.sub}}</span><span style="display: block; font-size: 13px; color: #A7B3BF">{{t.qty}}</span></span>
+<span data-tip="Last sold at" style="width: 88px; text-align: right"><span style="display: block">{{t.sold}}</span><span style="display: block; font-size: 13px; color: #A7B3BF">{{t.now}}</span></span>
+<span data-tip="Change since" style="width: 62px; text-align: right; color: #C4CDD5"><span style="display: block">{{t.chg}}</span><span style="display: block; font-size: 13px; font-weight: 600; color: {{t.color}}">{{t.diff}}</span></span>
+<span data-tip="Your profit or loss" style="width: 84px; text-align: right; font-weight: 600; color: {{t.plColor}}">{{t.pl}}</span>
+</button>
+</sc-for>
+<sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><div style="padding: 32px 0; color: #A7B3BF; font-size: 15px">No sales here in this period.</div></sc-if>
+<div style="padding-top: 14px; font-size: 13px; line-height: 19px; color: #A7B3BF">Change since: the percentage is the price move. The dollars are for the shares in that one sale: orange minus means you sold too early, blue plus means selling was a good call. A dash for the price needs the live feed. "No cost" means you bought before the history starts, so it waits for your old CSV files. This draft holds two years of trades.</div>
+</div>
+</sc-if>
+<sc-if value="{{detail}}" hint-placeholder-val="{{ false }}">
+<div style="flex: none; padding: 16px 20px 8px; border-bottom: 1px solid #2A3540; display: flex; flex-direction: column; gap: 6px">
+<button type="button" onClick="{{back}}" style="align-self: flex-start; min-height: 44px; padding: 0 12px 0 0; border: 0; background: none; color: #6FB5FF; font-size: 16px; font-weight: 500; cursor: pointer">‹ All sold</button>
+<div style="display: flex; align-items: flex-end"><h2 style="margin: 0; flex: 1; font-size: 30px; line-height: 36px; font-weight: 600">{{d.s}}</h2><div style="font-size: 26px; line-height: 32px; font-weight: 600; color: {{d.plColor}}">{{d.pl}}</div></div>
+<div style="font-size: 14px; color: #A7B3BF">{{d.sub}}</div>
+<div style="display: flex; gap: 8px; padding-top: 10px; font-size: 13px; color: #A7B3BF"><span data-tip="Trade" style="flex: 1">Trade</span><span data-tip="This sale" style="width: 72px; text-align: right">This sale</span><span data-tip="Net so far" style="width: 80px; text-align: right; white-space: nowrap">Net so far</span></div>
+</div>
+<div style="flex: 1; min-height: 0; overflow-y: auto; padding: 0 20px 16px">
+<sc-for list="{{d.events}}" as="e" hint-placeholder-count="6">
+<div style="min-height: 60px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #202A33">
+<div style="flex: 1; min-width: 0"><div style="font-size: 15px; color: {{e.kColor}}"><span style="font-weight: 600">{{e.k}}</span> {{e.what}}</div><div style="font-size: 13px; color: #A7B3BF">{{e.sub}}</div></div>
+<span data-tip="This sale" style="width: 72px; text-align: right; font-size: 15px; color: {{e.plColor}}">{{e.pl}}</span>
+<span data-tip="Net so far" style="width: 80px; text-align: right; font-size: 15px; font-weight: 600; color: {{e.runColor}}">{{e.run}}</span>
+</div>
+</sc-for>
+<div style="padding-top: 14px; font-size: 13px; line-height: 19px; color: #A7B3BF">Net so far starts at zero with the oldest trade in this time range. Profit on each sale assumes your oldest shares were sold first.</div>
+</div>
+</sc-if>
+<nav style="flex: none; height: 72px; box-sizing: border-box; padding: 0 8px 8px; border-top: 1px solid #2A3540; background: #131A21; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); font-size: 12px; font-weight: 500">
+<a href="Overview.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; color: #A7B3BF"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 17l5-6 4 3 7-9"></path></svg>Overview</a>
+<a href="Sold.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; color: #6FB5FF"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 16L16 6M8 6h8v8"></path></svg>Sold</a>
+<a href="Holdings.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; color: #A7B3BF"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h14M4 11h14M4 16h9"></path></svg>Holdings</a>
+<a href="Alerts.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; color: #A7B3BF"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15h12l-1.5-2.5V9a4.5 4.5 0 0 0-9 0v3.500zM9.500 18h3"></path></svg>Alerts</a>
+</nav>
+<sc-if value="{{tipOpen}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end">
+<button type="button" aria-label="Close" onClick="{{closeTip}}" style="flex: 1; border: 0; padding: 0; background: rgba(4, 8, 12, 0.62); cursor: pointer"></button>
+<div role="dialog" aria-label="{{tipTitle}}" style="background: #1D2832; border-top: 1px solid #34424F; padding: 20px 20px 24px; display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 18px; font-weight: 600">{{tipTitle}}</div>
+<div style="font-size: 16px; line-height: 23px; color: #D3DBE2">{{tipText}}</div>
+<button type="button" onClick="{{closeTip}}" style="margin-top: 8px; min-height: 48px; border: 0; border-radius: 12px; background: #2C3A46; font-size: 16px; font-weight: 500; cursor: pointer">Got it</button>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  state = { p: 'All', r: 'YTD', s: null, first: false, by: null, dir: 1 };
+  // each event: broker, date, B(ought) or S(old), shares, price, profit
+  data = {"FJRD":{"now":48.0,"e":[["R","2026-12-17","B",100.0,44.35,null],["F","2026-12-14","B",10.0,44.04,null],["R","2026-12-01","S",260.0,38.86,-3055.0],["R","2026-07-22","B",260.0,50.61,null]]},"BRLO":{"now":52.0,"e":[["F","2026-12-09","B",40.0,56.51,null],["F","2026-11-26","S",60.0,57.1,-22.8],["F","2026-11-04","B",60.0,57.48,null],["R","2026-09-22","S",130.0,68.85,-551.2],["R","2026-06-05","S",180.0,94.73,8828.7],["R","2026-03-04","B",160.0,73.09,null]]},"WIDE":{"now":415.0,"e":[["R","2026-12-18","B",12.0,406.03,null],["F","2026-11-19","S",15.0,388.74,1553.55]]},"GLNT":{"now":318.0,"e":[["E","2026-10-20","B",15.0,318.69,null],["R","2026-10-02","S",20.0,328.59,1474.2],["F","2026-09-28","S",18.0,331.45,1808.64],["R","2025-11-14","B",20.0,254.88,null],["F","2025-03-28","B",30.0,230.97,null]]},"CRUX":{"now":262.0,"e":[["R","2026-09-02","S",40.0,227.15,1379.2],["R","2026-03-06","B",70.0,192.67,null],["E","2025-07-25","B",25.0,189.39,null]]},"DUNE":{"now":41.0,"e":[["E","2026-08-26","S",200.0,46.96,4558.0]]},"EMBR":{"now":47.0,"e":[["F","2026-07-31","S",90.0,88.02,-2687.4],["F","2025-11-04","B",90.0,117.88,null]]}};
+  // hold any label or number for half a second to see what it means
+  tips = {"Time range": "Shows tickers you sold in this period. YTD means since January 1.", "Broker": "Show sales from one broker, or all of them together.", "Total profit": "Realized profit from every sale in this time range and broker. Sales with no cost on file are left out.", "Ticker": "A stock or fund you sold, with the broker, date and number of shares for the sale being shown. Tap a row for its full history. Tap the heading to sort by name.", "Last sold at": "Top: the price per share in your most recent sale in this time range. Below: the price now. Tap the heading to switch to your first sale.", "Change since": "Top: how far the price has moved since that sale. Below: what that means for the shares you sold. Orange minus is profit you missed by selling early. Blue plus is money you saved by selling.", "Your profit or loss": "What you actually made or lost on this ticker, across every sale in this time range.", "Trade": "Each buy and sell of this ticker, newest first.", "This sale": "Profit or loss on that one sale. Buys have none.", "Net so far": "Running total. It starts at zero with the oldest trade in this time range and adds each sale."};
+  hold() {
+    const stop = () => clearTimeout(this.timer);
+    const show = (el) => { const k = el && el.getAttribute('data-tip'); if (k && this.tips[k]) { this.held = true; this.setState({ tip: k }); } };
+    const find = (ev) => (ev.target.closest ? ev.target.closest('[data-tip]') : null);
+    const k = this.state.tip;
+    return {
+      down: (ev) => { stop(); this.held = false; this.at = [ev.clientX, ev.clientY]; const el = find(ev); if (el && !k) this.timer = setTimeout(() => show(el), 500); },
+      move: (ev) => { if (this.at && Math.hypot(ev.clientX - this.at[0], ev.clientY - this.at[1]) > 10) stop(); },
+      up: stop,
+      menu: (ev) => { const el = find(ev); if (el) { ev.preventDefault(); stop(); if (!k) show(el); } },
+      tap: (ev) => { if (this.held) { this.held = false; ev.stopPropagation(); ev.preventDefault(); } },
+      tipOpen: !!k, tipTitle: k || '', tipText: k ? this.tips[k] : '', closeTip: () => this.setState({ tip: null })
+    };
+  }
+  componentWillUnmount() { clearTimeout(this.timer); }
+  renderVals() {
+    const names = { R: 'Robinhood', F: 'Fidelity', E: 'E*Trade' };
+    const days = { '3M': 92, '6M': 183, YTD: 0, '1Y': 365, '2Y': 730, '5Y': 1826 };
+    const { p, r, s } = this.state;
+    const up = '#4FD18B', down = '#FF9E57', dim = '#A7B3BF';
+    const today = Date.parse('2026-12-29');
+    const inView = (e) => (r === 'YTD' ? e[1] >= '2026' : (today - Date.parse(e[1])) / 864e5 <= days[r]) && (p === 'All' || names[e[0]] === p);
+    const f = (n) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const pl = (n) => (n === null ? 'No cost' : (n < 0 ? '−$' : '+$') + Math.round(Math.abs(n)).toLocaleString('en-US'));
+    const col = (n) => (n === null ? dim : n < 0 ? down : up);
+    const day = (x) => new Date(x + 'T12:00:00').toLocaleDateString('en-US', x.slice(0, 4) === '2026' ? { month: 'short', day: 'numeric' } : { month: 'short', day: 'numeric', year: 'numeric' });
+    const sum = (ev) => { const k = ev.filter((e) => e[2] === 'S' && e[5] !== null); return k.length ? k.reduce((a, e) => a + e[5], 0) : null; };
+    const rows = [];
+    let total = 0;
+    Object.keys(this.data).forEach((t) => {
+      const sells = this.data[t].e.filter((e) => e[2] === 'S' && inView(e));
+      if (!sells.length) return;
+      const l = this.state.first ? sells[sells.length - 1] : sells[0], now = this.data[t].now, c = now ? (now / l[4] - 1) * 100 : null, g = sum(sells);
+      total += g || 0;
+      rows.push({ key: { s: t, d: now ? (l[4] - now) * l[3] : null, g }, s: t, at: sells[0][1], sub: names[l[0]] + ', ' + (l[1] < '2026' ? l[1].slice(0, 4) : day(l[1])), sold: f(l[4]), now: now ? f(now) : '–', qty: l[3].toLocaleString('en-US') + (l[3] === 1 ? ' share' : ' shares'), chg: c === null ? '–' : (c < 0 ? '−' : '+') + Math.abs(c).toFixed(1) + '%', diff: now ? pl((l[4] - now) * l[3]) : '', color: c === null ? dim : c > 0 ? down : '#6FB5FF', pl: pl(g), plColor: col(g), open: () => this.setState({ s: t }) });
+    });
+    rows.sort((a, b) => (a.at < b.at ? 1 : -1));
+    const { by, dir } = this.state;
+    // tap a header: first order, then reversed, then back to the normal order
+    const head = (k, label, start) => ({ color: by === k ? '#6FB5FF' : '#A7B3BF', arrow: by === k ? (dir > 0 ? '↑' : '↓') : '', aria: 'Sort by ' + label,
+      tap: () => this.setState(by !== k ? { by: k, dir: start } : dir === start ? { dir: -start } : { by: null, dir: 1 }) });
+    const sorted = (list) => (by ? list.slice().sort((a, b) => { const x = a.key[by], y = b.key[by]; return x === null ? (y === null ? 0 : 1) : y === null ? -1 : (x < y ? -1 : x > y ? 1 : 0) * dir; }) : list);
+    const ev = s ? this.data[s].e.filter(inView) : [];
+    const g = sum(ev), n = ev.filter((e) => e[2] === 'S').length;
+    let net = 0;
+    const nets = ev.slice().reverse().map((e) => (net += e[5] || 0)).reverse();
+    const span = { '3M': '3 months', '6M': '6 months', YTD: '2026 so far', '1Y': '12 months', '2Y': '2 years', '5Y': '5 years' }[r];
+    const d = { s, pl: pl(g), plColor: col(g), sub: n + (n === 1 ? ' sale' : ' sales') + (r === 'YTD' ? ', 2026 so far' : ' in the last ' + span) + (p === 'All' ? ', all brokers' : ' at ' + p),
+      events: ev.map((e, i) => ({ run: g === null ? '–' : nets[i] === 0 ? '$0' : pl(nets[i]), runColor: g === null || nets[i] === 0 ? dim : col(nets[i]), k: e[2] === 'S' ? 'Sold' : 'Bought', kColor: e[2] === 'S' ? '#EEF2F5' : dim, what: e[3].toLocaleString('en-US') + ' at ' + f(e[4]), sub: names[e[0]] + ', ' + day(e[1]), pl: e[2] === 'S' ? pl(e[5]) : '', plColor: col(e[5]) })) };
+    return { ...this.hold(),
+      saleLabel: this.state.first ? 'First sold at' : 'Last sold at', flipSale: () => this.setState({ first: !this.state.first }),
+      rows: sorted(rows), h: { s: head('s', 'ticker', 1), d: head('d', 'change since', -1), g: head('g', 'profit or loss', -1) }, d, list: !s, detail: !!s, back: () => this.setState({ s: null }), empty: rows.length === 0,
+      total: pl(total), totalColor: col(total), totalLabel: r === 'YTD' ? span : 'last ' + span,
+      platforms: ['All', 'Robinhood', 'Fidelity', 'E*Trade'].map((l) => ({ label: l, on: p === l, grow: l === 'All' ? '0.6' : '1', bg: p === l ? '#EEF2F5' : 'transparent', fg: p === l ? '#0E1318' : dim, pick: () => this.setState({ p: l }) })),
+      ranges: Object.keys(days).map((l) => ({ label: l, on: r === l, line: r === l ? '#6FB5FF' : '#2A3540', fg: r === l ? '#6FB5FF' : dim, pick: () => this.setState({ r: l }) }))
+    };
+  }
+}
+</script>
+</body>
+</html>
