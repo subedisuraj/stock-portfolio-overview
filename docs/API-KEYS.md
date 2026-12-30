@@ -36,6 +36,8 @@ Without it, prices only change when the app syncs, and Claude gets no news for i
 FINNHUB_API_KEY=your-key
 ```
 
+The free plan is for personal use. It allows 60 requests a minute and live prices for 50 tickers at a time.
+
 ## Tiingo: past prices and stock splits (free)
 
 Without it, margin results, "since sold" history and fallen stocks stay empty.
