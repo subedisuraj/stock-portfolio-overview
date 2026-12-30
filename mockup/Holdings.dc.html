@@ -82,17 +82,17 @@ class Component extends DCLogic {
   componentWillUnmount() { clearTimeout(this.timer); }
   renderVals() {
     // per broker: [value, gain, long-term note]; weight is always against the whole portfolio
-    const total = 217145;
+    const total = 216005;
     const data = [
-      ["ACME",{"Robinhood":[16560,8928,"Long-term"],"Fidelity":[6900,1700,"124 days"]},"Some long-term"],
-      ["CRUX",{"Robinhood":[7860,2080,"68 days"],"E*Trade":[6550,1815,"Long-term"]},"Some long-term"],
-      ["WIDE",{"Robinhood":[4980,108,"355 days"],"Fidelity":[18675,5842,"Long-term"]},"Some long-term"],
-      ["FJRD",{"Robinhood":[4800,365,"354 days"],"Fidelity":[480,40,"351 days"]},"351+ days"],
-      ["HVNX",{"Robinhood":[1620,403,"Long-term"],"E*Trade":[5400,12,"334 days"]},"Some long-term"],
-      ["DEMOX",{"Fidelity":[24750,6253,"Long-term"]},"Long-term"],
-      ["GLNT",{"Fidelity":[3816,1044,"Long-term"],"E*Trade":[4770,-10,"296 days"]},"Some long-term"],
-      ["BRLO",{"Fidelity":[2080,-180,"346 days"]},"346 days"],
-      ["DUNE",{"E*Trade":[4100,1683,"Long-term"]},"Long-term"]
+      ["WMT",{"Robinhood":[16560,8870,"Long-term"],"Fidelity":[6900,1734,"124 days"]},"Some long-term"],
+      ["JPM",{"Robinhood":[7860,2299,"68 days"],"E*Trade":[6550,2057,"Long-term"]},"Some long-term"],
+      ["VTI",{"Robinhood":[4980,-36,"355 days"],"Fidelity":[18675,4885,"Long-term"]},"Some long-term"],
+      ["SBUX",{"Robinhood":[4800,456,"354 days"],"Fidelity":[480,58,"351 days"]},"351+ days"],
+      ["F",{"Robinhood":[1620,382,"Long-term"],"E*Trade":[5400,334,"334 days"]},"Some long-term"],
+      ["VTSAX",{"Fidelity":[24750,5557,"Long-term"]},"Long-term"],
+      ["HD",{"Fidelity":[3816,1072,"Long-term"],"E*Trade":[4770,-306,"296 days"]},"Some long-term"],
+      ["NKE",{"Fidelity":[2080,-115,"346 days"]},"346 days"],
+      ["KO",{"E*Trade":[4100,1605,"Long-term"]},"Long-term"]
     ];
     const p = this.state.p;
     const m = (n) => '$' + Math.abs(n).toLocaleString('en-US');

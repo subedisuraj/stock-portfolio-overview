@@ -56,7 +56,7 @@ button{font:inherit;color:inherit}
 </sc-if>
 </div>
 </sc-for>
-<div style="border-top: 1px solid #2A3540; min-height: 46px; display: flex; align-items: center; font-weight: 600; font-size: 16px"><span style="flex: 1">Total</span><span data-tip="Realized profit" style="width: 92px; text-align: right; color: {{sumColor}}">{{sum}}</span><span data-tip="Unrealized profit" style="width: 92px; text-align: right; color: #4FD18B">+$30,082</span></div>
+<div style="border-top: 1px solid #2A3540; min-height: 46px; display: flex; align-items: center; font-weight: 600; font-size: 16px"><span style="flex: 1">Total</span><span data-tip="Realized profit" style="width: 92px; text-align: right; color: {{sumColor}}">{{sum}}</span><span data-tip="Unrealized profit" style="width: 92px; text-align: right; color: #4FD18B">+$28,853</span></div>
 </sc-if>
 </section>
 <section style="display: flex; flex-direction: column">
@@ -79,9 +79,9 @@ button{font:inherit;color:inherit}
 <section style="display: flex; flex-direction: column">
 <h2 style="margin: 0; font-size: 18px; font-weight: 600"><button data-tip="Cash available" type="button" onClick="{{sC.tap}}" aria-expanded="{{sC.open}}" style="width: 100%; min-height: 48px; padding: 0; border: 0; border-top: 1px solid #2A3540; background: none; display: flex; align-items: center; gap: 10px; text-align: left; cursor: pointer"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#A7B3BF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; transform: {{sC.turn}}"><path d="M3 6l5 5 5-5"></path></svg><span style="flex: 1">Cash available</span><span style="font-size: 15px; font-weight: 500; color: {{sC.color}}">{{sC.note}}</span></button></h2>
 <sc-if value="{{sC.open}}" hint-placeholder-val="{{ true }}">
-<div style="border-top: 1px solid #2A3540; min-height: 44px; display: flex; align-items: center; justify-content: space-between; font-size: 16px"><span>Robinhood</span><span>$9,752</span></div>
-<div style="border-top: 1px solid #2A3540; min-height: 44px; display: flex; align-items: center; justify-content: space-between; font-size: 16px"><span>Fidelity</span><span>$21,896</span></div>
-<div style="border-top: 1px solid #2A3540; min-height: 44px; display: flex; align-items: center; justify-content: space-between; font-size: 16px"><span>E*Trade</span><span>$9,125</span></div>
+<div style="border-top: 1px solid #2A3540; min-height: 44px; display: flex; align-items: center; justify-content: space-between; font-size: 16px"><span>Robinhood</span><span>$10,927</span></div>
+<div style="border-top: 1px solid #2A3540; min-height: 44px; display: flex; align-items: center; justify-content: space-between; font-size: 16px"><span>Fidelity</span><span>$20,842</span></div>
+<div style="border-top: 1px solid #2A3540; min-height: 44px; display: flex; align-items: center; justify-content: space-between; font-size: 16px"><span>E*Trade</span><span>$8,614</span></div>
 </sc-if>
 </section>
 <section style="display: flex; flex-direction: column">
@@ -104,7 +104,7 @@ button{font:inherit;color:inherit}
 <div data-tip="Gold fees" style="border-top: 1px solid #2A3540; min-height: 44px; display: flex; align-items: center; justify-content: space-between; font-size: 16px"><span>Gold fees</span><span>{{mGold}}</span></div>
 <div data-tip="Left after costs" style="border-top: 1px solid #2A3540; min-height: 44px; display: flex; align-items: center; justify-content: space-between; font-size: 16px; font-weight: 600"><span>Left after costs</span><span style="color: {{mColor}}">{{mNet}}</span></div>
 <div data-tip="Borrowed right now" style="border-top: 1px solid #2A3540; min-height: 44px; display: flex; align-items: center; justify-content: space-between; font-size: 16px"><span>Borrowed right now</span><span>$0</span></div>
-<div data-tip="Buying power, cash included" style="border-top: 1px solid #2A3540; min-height: 44px; display: flex; align-items: center; justify-content: space-between; font-size: 16px"><span>Buying power, cash included</span><span>$44,914</span></div>
+<div data-tip="Buying power, cash included" style="border-top: 1px solid #2A3540; min-height: 44px; display: flex; align-items: center; justify-content: space-between; font-size: 16px"><span>Buying power, cash included</span><span>$47,029</span></div>
 <div style="padding-top: 4px; font-size: 13px; line-height: 19px; color: #A7B3BF">An estimate from your trade history. Margin gets the gain from the day you buy until you sell or your balance is back to zero. After that, it counts as your cash.</div>
 </div>
 </sc-if>
@@ -156,12 +156,12 @@ class Component extends DCLogic {
     const up = '#4FD18B', down = '#FF9E57';
     const s = (n) => (n < 0 ? '−$' : '+$') + Math.round(Math.abs(n)).toLocaleString('en-US'), c = (n) => (n < 0 ? down : up);
     // realized profit and income per period: n total, st short-term, lt long-term, miss = sales with no cost on file
-    const data = {"3M":{"R":{"n":-1580.8,"st":-1581,"lt":0,"fee":-16,"miss":0,"inc":143,"k":[["Interest",93],["Dividends",50]]},"F":{"n":3339.39,"st":-23,"lt":3362,"fee":0,"miss":0,"inc":360,"k":[["Individual",339],["Rollover IRA",15],["HSA",6]]},"E":{"n":0.0,"st":0,"lt":0,"fee":0,"miss":0,"inc":169,"k":[["Interest",155],["Dividends",14]]}},"6M":{"R":{"n":-752.8,"st":-753,"lt":0,"fee":-162,"miss":0,"inc":214,"k":[["Dividends",120],["Interest",94]]},"F":{"n":651.99,"st":-2710,"lt":3362,"fee":0,"miss":0,"inc":549,"k":[["Individual",517],["Rollover IRA",23],["HSA",9]]},"E":{"n":4558.0,"st":0,"lt":4558,"fee":0,"miss":0,"inc":255,"k":[["Interest",241],["Dividends",14]]}},"YTD":{"R":{"n":8075.9,"st":-104,"lt":8180,"fee":-467,"miss":0,"inc":392,"k":[["Dividends",259],["Interest",134]]},"F":{"n":651.99,"st":-2710,"lt":3362,"fee":0,"miss":0,"inc":951,"k":[["Individual",886],["Rollover IRA",48],["HSA",17]]},"E":{"n":4558.0,"st":0,"lt":4558,"fee":0,"miss":0,"inc":427,"k":[["Interest",413],["Dividends",14]]}},"1Y":{"R":{"n":8075.9,"st":-104,"lt":8180,"fee":-467,"miss":0,"inc":392,"k":[["Dividends",259],["Interest",134]]},"F":{"n":651.99,"st":-2710,"lt":3362,"fee":0,"miss":0,"inc":951,"k":[["Individual",886],["Rollover IRA",48],["HSA",17]]},"E":{"n":4558.0,"st":0,"lt":4558,"fee":0,"miss":0,"inc":427,"k":[["Interest",413],["Dividends",14]]}},"2Y":{"R":{"n":8075.9,"st":-104,"lt":8180,"fee":-472,"miss":0,"inc":806,"k":[["Dividends",479],["Interest",327]]},"F":{"n":651.99,"st":-2710,"lt":3362,"fee":0,"miss":0,"inc":2121,"k":[["Individual",1952],["Rollover IRA",136],["HSA",33]]},"E":{"n":4558.0,"st":0,"lt":4558,"fee":0,"miss":0,"inc":846,"k":[["Interest",832],["Dividends",14]]}}};
+    const data = {"3M":{"R":{"n":-653.2,"st":-653,"lt":0,"fee":-15,"miss":0,"inc":158,"k":[["Interest",108],["Dividends",50]]},"F":{"n":3141.6,"st":-190,"lt":3331,"fee":0,"miss":0,"inc":339,"k":[["Individual",327],["HSA",7],["Rollover IRA",6]]},"E":{"n":0.0,"st":0,"lt":0,"fee":0,"miss":0,"inc":162,"k":[["Interest",148],["Dividends",14]]}},"6M":{"R":{"n":708.1,"st":708,"lt":0,"fee":-150,"miss":0,"inc":229,"k":[["Dividends",120],["Interest",109]]},"F":{"n":515.4,"st":-2816,"lt":3331,"fee":0,"miss":0,"inc":517,"k":[["Individual",498],["HSA",10],["Rollover IRA",9]]},"E":{"n":3870.0,"st":0,"lt":3870,"fee":0,"miss":0,"inc":247,"k":[["Interest",232],["Dividends",14]]}},"YTD":{"R":{"n":9110.5,"st":1310,"lt":7800,"fee":-446,"miss":0,"inc":407,"k":[["Dividends",259],["Interest",148]]},"F":{"n":515.4,"st":-2816,"lt":3331,"fee":0,"miss":0,"inc":887,"k":[["Individual",849],["HSA",19],["Rollover IRA",19]]},"E":{"n":3870.0,"st":0,"lt":3870,"fee":0,"miss":0,"inc":419,"k":[["Interest",404],["Dividends",14]]}},"1Y":{"R":{"n":9110.5,"st":1310,"lt":7800,"fee":-446,"miss":0,"inc":407,"k":[["Dividends",259],["Interest",148]]},"F":{"n":515.4,"st":-2816,"lt":3331,"fee":0,"miss":0,"inc":887,"k":[["Individual",849],["HSA",19],["Rollover IRA",19]]},"E":{"n":3870.0,"st":0,"lt":3870,"fee":0,"miss":0,"inc":419,"k":[["Interest",404],["Dividends",14]]}},"2Y":{"R":{"n":9110.5,"st":1310,"lt":7800,"fee":-451,"miss":0,"inc":816,"k":[["Dividends",479],["Interest",337]]},"F":{"n":515.4,"st":-2816,"lt":3331,"fee":0,"miss":0,"inc":1991,"k":[["Individual",1871],["Rollover IRA",82],["HSA",38]]},"E":{"n":3870.0,"st":0,"lt":3870,"fee":0,"miss":0,"inc":833,"k":[["Interest",819],["Dividends",14]]}}};
     data['5Y'] = data['2Y']; // older trades are not in this draft yet
     const t = this.state.t, now = data[t];
-    const brokers = [["R","Robinhood",11884],["F","Fidelity",14698],["E","E*Trade",3500]];
+    const brokers = [["R","Robinhood",11971],["F","Fidelity",13192],["E","E*Trade",3690]];
     // Robinhood realized profit from own cash, both Robinhood stock accounts
-    const ownCash = {"3M":-109,"6M":-380,"YTD":8118,"1Y":8118,"2Y":8118,"5Y":8118};
+    const ownCash = {"3M":-263,"6M":-469,"YTD":7630,"1Y":7630,"2Y":7630,"5Y":7630};
     const pl = brokers.map(([k, name, paper]) => {
       const x = now[k], rows = [{ k: 'Short-term', v: s(x.st) }, { k: 'Long-term', v: s(x.lt) }];
       if (k === 'R') rows.push({ k: 'Made with your own cash', v: s(ownCash[t]) });
@@ -171,7 +171,7 @@ class Component extends DCLogic {
     });
     const inc = brokers.map(([k, name]) => ({ name, total: '$' + now[k].inc.toLocaleString('en-US'), rows: now[k].k.map((r) => ({ k: r[0], v: '$' + r[1].toLocaleString('en-US') })) }));
     // Robinhood margin per period: interest, Gold fees, average borrowed on days with a loan, most borrowed, gain on shares while their loan was open (until sold or balance back to zero), realized profit from own cash
-    const margin = {"3M":[1.01,15.0,0,0,0,-109],"6M":[131.62,30.0,10038,15792,930,-380],"YTD":[406.6,60.0,13360,19606,1260,8118],"1Y":[406.6,60.0,13360,19606,1260,8118],"2Y":[406.6,65.0,13360,19606,1260,8118]};
+    const margin = {"3M":[0.0,15.0,0,0,0,-263],"6M":[119.88,30.0,9210,14777,2819,-469],"YTD":[385.95,60.0,12709,18996,3123,7630],"1Y":[385.95,60.0,12709,18996,3123,7630],"2Y":[385.95,65.0,12709,18996,3123,7630]};
     margin['5Y'] = margin['2Y'];
     const mDays = {"3M":0,"6M":85,"YTD":202,"1Y":202,"2Y":202,"5Y":202}[t]; // days with a loan
     const pct = (n) => (n < 0 ? '−' : '+') + Math.abs(n * 100).toFixed(1) + '%';
@@ -180,7 +180,7 @@ class Component extends DCLogic {
     const usd = (n) => '$' + Math.round(n).toLocaleString('en-US');
     const sum = brokers.reduce((a, b) => a + now[b[0]].n, 0);
     const wire = (list, key) => list.map((b) => ({ ...b, open: this.state[key] === b.name, toggle: () => this.setState({ [key]: this.state[key] === b.name ? null : b.name }) }));
-    const acc = [["Fidelity 401(k)",58200.0],["Fidelity Individual",53367.08],["Robinhood margin",43952.5],["E*Trade Individual",29945.24],["Fidelity Rollover IRA",19910.78],["Fidelity HSA",6751.5],["Stock plan (ESPP)",3100.0],["Robinhood cash",1917.99]];
+    const acc = [["Fidelity 401(k)",58200.0],["Fidelity Individual",52313.23],["Robinhood margin",45127.4],["E*Trade Individual",29433.93],["Fidelity Rollover IRA",19116.62],["Fidelity HSA",6818.87],["Stock plan (ESPP)",3100.0],["Robinhood cash",1895.26]];
     const off = this.state.off, m = (n) => '$' + Math.round(n).toLocaleString('en-US');
     const on = acc.filter((a) => !off[a[0]]);
     const incTotal = brokers.reduce((a, b) => a + now[b[0]].inc, 0);
@@ -194,7 +194,7 @@ class Component extends DCLogic {
     } }; };
     return { ...this.hold(),
       sP: sec('sP', s(sum), c(sum), spanName), sD: sec('sD', '$' + incTotal.toLocaleString('en-US'), '#EEF2F5', spanName),
-      sM: sec('sM', pct(mNet / margin[t][2]) + ' net ROI', c(mNet), spanName), sR: sec('sR', pct(mNet / margin[t][2]) + ' net ROI', c(mNet), ''), sC: sec('sC', '$40,774', '#EEF2F5', 'today'),
+      sM: sec('sM', pct(mNet / margin[t][2]) + ' net ROI', c(mNet), spanName), sR: sec('sR', pct(mNet / margin[t][2]) + ' net ROI', c(mNet), ''), sC: sec('sC', '$40,384', '#EEF2F5', 'today'),
       mInterest: s(-margin[t][0]), mGold: margin[t][1] ? s(-margin[t][1]) : '$0', mAvg: usd(margin[t][2]), mPeak: usd(margin[t][3]), mGain: s(margin[t][4]),  mNet: s(mNet), mColor: c(mNet), mGross: pct(margin[t][4] / margin[t][2]), mGrossColor: c(margin[t][4]), mCostPct: pct(-mCost / margin[t][2]), mRate: (margin[t][0] / margin[t][2] * 36500 / mDays).toFixed(1) + '%',
       mPay: (mNet < 0 ? '−' : '') + Math.abs(mNet / mCost).toFixed(1) + 'x', mRoi: (mNet < 0 ? '−' : '+') + Math.abs(mNet / margin[t][2] * 100).toFixed(1) + '%',
       sum: s(sum), sumColor: c(sum), span: { '3M': 'last 3 months', '6M': 'last 6 months', YTD: '2026 so far', '1Y': 'last 12 months', '2Y': 'last 2 years', '5Y': 'last 5 years' }[t], five: t === '5Y',

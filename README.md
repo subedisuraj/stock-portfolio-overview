@@ -16,7 +16,7 @@ phone. It never places trades.
 <td align="center" valign="top" colspan="2"><img src="mockup/8-pc-view.png" alt="PC view"><br>On a PC</td>
 </tr></table>
 
-Every number in these pictures is made up, and so are the companies.
+The tickers in these pictures are real, but every price, trade and amount is made up. Nothing here says anything about the real companies.
 
 - **Overview:** total value, net worth over time, realized and unrealized profit, dividends, cash, and what margin cost and earned.
 - **Sold:** what you made on each ticker, and what the price did after you sold.

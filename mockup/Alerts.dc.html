@@ -38,8 +38,8 @@ button{font:inherit;color:inherit}
 <section style="display: flex; flex-direction: column">
 <h2 style="margin: 0; font-size: 18px; font-weight: 600"><button data-tip="Possible wash sales" type="button" onClick="{{sW.tap}}" aria-expanded="{{sW.open}}" style="width: 100%; min-height: 48px; padding: 0; border: 0; border-top: 1px solid #2A3540; background: none; display: flex; align-items: center; gap: 10px; text-align: left; cursor: pointer"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#A7B3BF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; transform: {{sW.turn}}"><path d="M3 6l5 5 5-5"></path></svg><span style="flex: 1">Possible wash sales</span><span style="font-size: 15px; font-weight: 500; color: {{sW.color}}">{{sW.note}}</span></button></h2>
 <sc-if value="{{sW.open}}" hint-placeholder-val="{{ true }}">
-<div data-tip="Possible wash sales" style="border-top: 1px solid #2A3540; padding: 12px 0; display: flex; gap: 12px"><div style="flex: 1"><div style="font-size: 16px; font-weight: 600">FJRD</div><div style="font-size: 14px; line-height: 20px; color: #A7B3BF">Sold at Robinhood Dec 1. Bought in an IRA at Fidelity Dec 14 and at Robinhood Dec 17.</div></div><div style="font-size: 16px; font-weight: 600; color: #FF9E57">−$3,055</div></div>
-<div data-tip="Possible wash sales" style="border-top: 1px solid #2A3540; padding: 12px 0; display: flex; gap: 12px"><div style="flex: 1"><div style="font-size: 16px; font-weight: 600">BRLO</div><div style="font-size: 14px; line-height: 20px; color: #A7B3BF">Sold at Fidelity Nov 26. Bought at Fidelity Dec 9.</div></div><div style="font-size: 16px; font-weight: 600; color: #FF9E57">−$23</div></div>
+<div data-tip="Possible wash sales" style="border-top: 1px solid #2A3540; padding: 12px 0; display: flex; gap: 12px"><div style="flex: 1"><div style="font-size: 16px; font-weight: 600">SBUX</div><div style="font-size: 14px; line-height: 20px; color: #A7B3BF">Sold at Robinhood Dec 1. Bought in an IRA at Fidelity Dec 14 and at Robinhood Dec 17.</div></div><div style="font-size: 16px; font-weight: 600; color: #FF9E57">−$2,441</div></div>
+<div data-tip="Possible wash sales" style="border-top: 1px solid #2A3540; padding: 12px 0; display: flex; gap: 12px"><div style="flex: 1"><div style="font-size: 16px; font-weight: 600">NKE</div><div style="font-size: 14px; line-height: 20px; color: #A7B3BF">Sold at Fidelity Nov 26. Bought at Fidelity Dec 9.</div></div><div style="font-size: 16px; font-weight: 600; color: #FF9E57">−$190</div></div>
 </sc-if>
 </section>
 </div>
@@ -84,8 +84,8 @@ class Component extends DCLogic {
   renderVals() {
     const d = this.state.d;
     const hits = [
-      { s: 'EMBR', n: 64.4, chg: '−64%', line: '$47.00 now, from a high of $132.05 on Jan 22.' },
-      { s: 'BRLO', n: 47.7, chg: '−48%', line: '$52.00 now, from a high of $99.50 on Jun 22.' }
+      { s: 'TGT', n: 62.8, chg: '−63%', line: '$47.00 now, from a high of $126.20 on Jan 9.' },
+      { s: 'NKE', n: 46.5, chg: '−46%', line: '$52.00 now, from a high of $97.11 on Jun 22.' }
     ].filter((h) => h.n >= d);
     const sec = (k, note) => { const open = !this.state.shut[k]; return { open, turn: open ? 'none' : 'rotate(-90deg)', note, color: '#A7B3BF', tap: () => this.setState({ shut: { ...this.state.shut, [k]: open } }) }; };
     return { ...this.hold(), sB: sec('sB', String(hits.length)), sW: sec('sW', '2'), hits, drops: [20, 30, 50].map((n) => ({ label: n + '%', on: n === d, line: n === d ? '#6FB5FF' : '#2A3540', fg: n === d ? '#6FB5FF' : '#A7B3BF', pick: () => this.setState({ d: n }) })) };

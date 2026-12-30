@@ -207,7 +207,7 @@ def test_no_account_figures_leave_this_pc(tmp_path, requests_to_claude):
     everything = json.dumps([[prompt, o.system_prompt] for prompt, o in sent]) + json.dumps(posts)
     assert not [a for a in private if a in everything]
     push = posts[0]["title"] + posts[0]["message"]
-    assert "$" not in push and set(re.findall(r"\d[\d.,]*%?", push)) <= {"52", "48%", "64%"}
+    assert "$" not in push and set(re.findall(r"\d[\d.,]*%?", push)) <= {"52", "46%", "63%"}
 
 
 FELL = alerts.Fallen("A", D(30), D(70), TODAY, D(100), TODAY)

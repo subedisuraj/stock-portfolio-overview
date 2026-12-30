@@ -1,4 +1,4 @@
-"""A made-up portfolio, for trying the app without any keys. Every company, price and amount here is invented."""
+"""A made-up portfolio, for trying the app without any keys. The tickers are real, but every price, trade and amount is invented."""
 from __future__ import annotations
 
 import json
@@ -18,43 +18,44 @@ DAYS = 800
 
 # ticker: (kind, what it cost so many days ago). Prices in between are filled in.
 PRICES = {
-    "ACME": ("stock", {800: 62, 400: 88, 200: 110, 60: 131, 0: 138}),
-    "BRLO": ("stock", {800: 40, 300: 71, 190: 96, 60: 60, 0: 52}),
-    "CRUX": ("stock", {800: 150, 420: 210, 260: 188, 100: 240, 0: 262}),
-    "DUNE": ("stock", {800: 24, 350: 31, 120: 45, 30: 38, 0: 41}),
-    "EMBR": ("stock", {800: 90, 330: 128, 150: 84, 0: 47}),
-    "FJRD": ("stock", {800: 33, 200: 52, 70: 44, 25: 39, 0: 48}),
-    "GLNT": ("stock", {800: 210, 365: 260, 90: 335, 0: 318}),
-    "HVNX": ("stock", {800: 18, 240: 22, 0: 27}),
-    "WIDE": ("etf", {800: 300, 400: 352, 180: 380, 45: 402, 0: 415}),
-    "DEMOX": ("mutualfund", {800: 48, 0: 66}),
+    "WMT": ("stock", {800: 62, 400: 88, 200: 110, 60: 131, 0: 138}),
+    "NKE": ("stock", {800: 40, 300: 71, 190: 96, 60: 60, 0: 52}),
+    "JPM": ("stock", {800: 150, 420: 210, 260: 188, 100: 240, 0: 262}),
+    "KO": ("stock", {800: 24, 350: 31, 120: 45, 30: 38, 0: 41}),
+    "TGT": ("stock", {800: 90, 330: 128, 150: 84, 0: 47}),
+    "SBUX": ("stock", {800: 33, 200: 52, 70: 44, 25: 39, 0: 48}),
+    "HD": ("stock", {800: 210, 365: 260, 90: 335, 0: 318}),
+    "F": ("stock", {800: 18, 240: 22, 0: 27}),
+    "VTI": ("etf", {800: 300, 400: 352, 180: 380, 45: 402, 0: 415}),
+    "VTSAX": ("mutualfund", {800: 48, 0: 66}),
 }
-DIVIDEND = {"ACME": 0.42, "GLNT": 0.95, "WIDE": 1.35}      # per share, every quarter
+DIVIDEND = {"WMT": 0.42, "HD": 0.95, "VTI": 1.35}      # per share, every quarter
 
 # id: (broker, name, type as SnapTrade names it, cash or margin, [(days ago, what, ticker, shares or dollars)])
 ACCOUNTS = {
     "demo-rh-margin": ("Robinhood", "Individual", "INDIVIDUAL", "margin", [
-        (790, "CONTRIBUTION", None, 18000), (780, "BUY", "ACME", 120), (770, "BUY", "BRLO", 150), (430, "CONTRIBUTION", None, 6000),
-        (410, "BUY", "GLNT", 20), (300, "BUY", "BRLO", 160), (296, "BUY", "CRUX", 70), (205, "SELL", "BRLO", 180), (160, "BUY", "FJRD", 260),
-        (118, "SELL", "CRUX", 40), (98, "SELL", "BRLO", 130), (88, "SELL", "GLNT", 20), (28, "SELL", "FJRD", 260), (12, "BUY", "FJRD", 100),
-        (9, "BUY", "WIDE", 12)]),
-    "demo-rh-cash": ("Robinhood", "Individual", "INDIVIDUAL", "cash", [(500, "CONTRIBUTION", None, 1500), (495, "BUY", "HVNX", 60)]),
+        (790, "CONTRIBUTION", None, 18000), (780, "BUY", "WMT", 120), (770, "BUY", "NKE", 150), (430, "CONTRIBUTION", None, 6000),
+        (410, "BUY", "HD", 20), (300, "BUY", "NKE", 160), (296, "BUY", "JPM", 70), (205, "SELL", "NKE", 180), (160, "BUY", "SBUX", 260),
+        (118, "SELL", "JPM", 40), (98, "SELL", "NKE", 130), (88, "SELL", "HD", 20), (28, "SELL", "SBUX", 260), (12, "BUY", "SBUX", 100),
+        (9, "BUY", "VTI", 12)]),
+    "demo-rh-cash": ("Robinhood", "Individual", "INDIVIDUAL", "cash", [(500, "CONTRIBUTION", None, 1500), (495, "BUY", "F", 60)]),
     "demo-fid": ("Fidelity", "Individual", "TODI", "cash", [
-        (795, "CONTRIBUTION", None, 42000), (785, "BUY", "WIDE", 60), (640, "BUY", "GLNT", 30), (420, "BUY", "EMBR", 90), (240, "BUY", "ACME", 50),
-        (150, "SELL", "EMBR", 90), (92, "SELL", "GLNT", 18), (55, "BUY", "BRLO", 60), (40, "SELL", "WIDE", 15), (33, "SELL", "BRLO", 60),
-        (20, "BUY", "BRLO", 40)]),
+        (795, "CONTRIBUTION", None, 42000), (785, "BUY", "VTI", 60), (640, "BUY", "HD", 30), (420, "BUY", "TGT", 90), (240, "BUY", "WMT", 50),
+        (150, "SELL", "TGT", 90), (92, "SELL", "HD", 18), (55, "BUY", "NKE", 60), (40, "SELL", "VTI", 15), (33, "SELL", "NKE", 60),
+        (20, "BUY", "NKE", 40)]),
     "demo-et": ("E*Trade", "Individual", "INDIVIDUAL", "cash", [
-        (760, "CONTRIBUTION", None, 21000), (750, "BUY", "DUNE", 300), (520, "BUY", "CRUX", 25), (125, "SELL", "DUNE", 200), (70, "BUY", "GLNT", 15),
-        (30, "BUY", "HVNX", 200)]),
-    "demo-ira": ("Fidelity", "Rollover IRA", "IRRL", "cash", [(700, "CONTRIBUTION", None, 15000), (690, "BUY", "DEMOX", 280), (15, "BUY", "FJRD", 10)]),
-    "demo-hsa": ("Fidelity", "Health Savings Account", "HSA", "cash", [(720, "CONTRIBUTION", None, 5200), (700, "BUY", "DEMOX", 95)]),
+        (760, "CONTRIBUTION", None, 21000), (750, "BUY", "KO", 300), (520, "BUY", "JPM", 25), (125, "SELL", "KO", 200), (70, "BUY", "HD", 15),
+        (30, "BUY", "F", 200)]),
+    "demo-ira": ("Fidelity", "Rollover IRA", "IRRL", "cash", [(700, "CONTRIBUTION", None, 15000), (690, "BUY", "VTSAX", 280), (15, "BUY", "SBUX", 10)]),
+    "demo-hsa": ("Fidelity", "Health Savings Account", "HSA", "cash", [(720, "CONTRIBUTION", None, 5200), (700, "BUY", "VTSAX", 95)]),
 }
 TOTAL_ONLY = {"demo-401k": ("401(k)", "401K", 58200.0), "demo-espp": ("Stock plan", "ESPP", 3100.0)}       # no trades, only a value
+# Sample text on purpose: the companies are real, so nothing here may read like a fact about them.
 READS = [
-    ("EMBR", 6, "avoid", "The last two quarterly reports showed falling orders, and the company cut its forecast twice. "
-                         "Debt is rising while sales shrink, so the business itself looks weaker."),
-    ("BRLO", 3, "possible buy", "The drop followed a delayed product launch, not lost customers. Sales still grew last quarter and the company has "
-                                "more cash than debt, so the fall looks large next to the news."),
+    ("TGT", 6, "avoid", "Sample text, not about the real company. Claude's read says here why the price fell, going by recent news, and whether the "
+                        "business still looks sound."),
+    ("NKE", 3, "possible buy", "Sample text, not about the real company. A possible buy means the drop looks large next to the news. Only these are "
+                               "sent to your phone."),
 ]
 
 

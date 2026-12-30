@@ -37,7 +37,7 @@ def test_every_screen_answers_for_every_range_and_broker(app):
         assert app.get("/api/overview", params={"range": r}).status_code == 200
         for b in ("All", "Robinhood", "Fidelity", "E*Trade"):
             assert app.get("/api/sold", params={"range": r, "broker": b}).status_code == 200
-            assert app.get("/api/sold/ACME", params={"range": r, "broker": b}).status_code == 200
+            assert app.get("/api/sold/WMT", params={"range": r, "broker": b}).status_code == 200
     assert app.get("/api/holdings", params={"broker": "Fidelity"}).status_code == 200
     assert app.get("/api/overview", params={"range": "9Y"}).status_code == 422
     assert app.get("/api/nope").status_code == 404
@@ -137,7 +137,7 @@ def test_a_csv_file_is_shown_first_and_saved_second(app):
     conn = db.connect(app.path)
     conn.execute("UPDATE transactions SET date='2026-12-01', datetime_utc='2026-12-01' WHERE account_id='acc-et-1'")
     conn.commit()
-    text = "TransactionDate,TransactionType,SecurityType,Symbol,Quantity,Amount,Price,Commission,Description\n01/02/24,Bought,EQ,DUNE,3,-75,25,0,x\n"
+    text = "TransactionDate,TransactionType,SecurityType,Symbol,Quantity,Amount,Price,Commission,Description\n01/02/24,Bought,EQ,KO,3,-75,25,0,x\n"
     url = "/api/import?account=acc-et-1"
     assert app.post(url, content=text).status_code == 403
     assert app.post(url, content=text, headers=APP).json()["new"] == 1 and count() == 0
@@ -145,4 +145,4 @@ def test_a_csv_file_is_shown_first_and_saved_second(app):
     assert app.post(url, content=text, headers=APP).json()["on_file"] == 1
     assert app.post(url, content="hello", headers=APP).status_code == 422
     r = app.get("/api/export")
-    assert r.status_code == 200 and "attachment" in r.headers["content-disposition"] and "DUNE" in r.text
+    assert r.status_code == 200 and "attachment" in r.headers["content-disposition"] and "KO" in r.text

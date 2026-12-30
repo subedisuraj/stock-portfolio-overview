@@ -17,20 +17,20 @@ FIDELITY = """
 Brokerage
 
 Run Date,Action,Symbol,Description,Type,Quantity,Price ($),Commission ($),Fees ($),Accrued Interest ($),Amount ($),Cash Balance ($),Settlement Date
-03/04/2024, YOU BOUGHT ACME CORP (ACME) (Cash),ACME,ACME CORP,Cash,10,80,,,,-800,1200,03/06/2024
-03/04/2024, YOU BOUGHT ACME CORP (ACME) (Cash),ACME,ACME CORP,Cash,10,80,,,,-800,400,03/06/2024
-05/10/2024, YOU SOLD ACME CORP (ACME) (Cash),ACME,ACME CORP,Cash,-5,90,,0.02,,449.98,849.98,05/14/2024
-06/03/2024, DIVIDEND RECEIVED ACME CORP (ACME) (Cash),ACME,ACME CORP,Cash,0,,,,,6.30,856.28,
-06/03/2024, REINVESTMENT ACME CORP (ACME) (Cash),ACME,ACME CORP,Cash,0.07,90,,,,-6.30,849.98,
-07/01/2024, SOMETHING NEW,ACME,ACME CORP,Cash,0,,,,,1,850.98,
+03/04/2024, YOU BOUGHT WMT CORP (WMT) (Cash),WMT,WMT CORP,Cash,10,80,,,,-800,1200,03/06/2024
+03/04/2024, YOU BOUGHT WMT CORP (WMT) (Cash),WMT,WMT CORP,Cash,10,80,,,,-800,400,03/06/2024
+05/10/2024, YOU SOLD WMT CORP (WMT) (Cash),WMT,WMT CORP,Cash,-5,90,,0.02,,449.98,849.98,05/14/2024
+06/03/2024, DIVIDEND RECEIVED WMT CORP (WMT) (Cash),WMT,WMT CORP,Cash,0,,,,,6.30,856.28,
+06/03/2024, REINVESTMENT WMT CORP (WMT) (Cash),WMT,WMT CORP,Cash,0.07,90,,,,-6.30,849.98,
+07/01/2024, SOMETHING NEW,WMT,WMT CORP,Cash,0,,,,,1,850.98,
 
 "The data and information in this spreadsheet is provided to you solely for your use, 1/2/2025"
 """
 ETRADE = """For Account:,#####0000
 
 TransactionDate,TransactionType,SecurityType,Symbol,Quantity,Amount,Price,Commission,Description
-02/01/24,Bought,EQ,DUNE,100,-2500.00,25.00,0,DUNE INC
-02/20/24,Sold,EQ,DUNE,-40,"1,199.90",30.00,0,DUNE INC
+02/01/24,Bought,EQ,KO,100,-2500.00,25.00,0,KO INC
+02/20/24,Sold,EQ,KO,-40,"1,199.90",30.00,0,KO INC
 """
 
 
@@ -52,7 +52,7 @@ def test_import_shows_a_preview_and_a_second_import_adds_nothing(demo_db):
     assert imports.save(conn, found) == 5
     again = imports.preview(conn, FIDELITY, "demo-fid")
     assert again.new == [] and again.on_file == 5
-    sale = next(t for t in calc.build_book(calc.load_fills(conn, TODAY)).trades if t.symbol == "ACME" and t.side == "S" and t.account_id == "demo-fid")
+    sale = next(t for t in calc.build_book(calc.load_fills(conn, TODAY)).trades if t.symbol == "WMT" and t.side == "S" and t.account_id == "demo-fid")
     assert sale.profit == D("49.98")
 
 
@@ -60,7 +60,7 @@ def test_rows_the_broker_connection_already_has_are_left_out(demo_db):
     conn = db.connect(demo_db)
     old = conn.execute("SELECT * FROM transactions WHERE account_id='demo-et' AND type='BUY' ORDER BY date").fetchone()
     day = date.fromisoformat(old["date"])
-    line = lambda d, units, amount: f"{d:%m/%d/%y},Bought,EQ,DUNE,{units},{amount},1,0,x\n"  # noqa: E731
+    line = lambda d, units, amount: f"{d:%m/%d/%y},Bought,EQ,KO,{units},{amount},1,0,x\n"  # noqa: E731
     text = ETRADE + line(day, old["units"], old["amount"]) + line(day + timedelta(days=3), "7", "-70")
     found = imports.preview(conn, text, "demo-et")
     assert [r.day for r in found.new] == ["2024-02-01", "2024-02-20"] and (found.on_file, found.covered) == (1, 1)
@@ -78,7 +78,7 @@ def test_files_that_cannot_be_read_say_why(demo_db):
 def test_rows_go_to_the_account_named_in_the_file(demo_db):
     conn = db.connect(demo_db)
     conn.execute("UPDATE accounts SET number='***4321' WHERE id='demo-fid'")
-    text = "Run Date,Account Number,Action,Symbol,Quantity,Price,Amount\n01/02/2024,X00004321,YOU BOUGHT,ACME,1,60,-60\n01/02/2024,Z00009999,YOU BOUGHT,ACME,1,60,-60\n"
+    text = "Run Date,Account Number,Action,Symbol,Quantity,Price,Amount\n01/02/2024,X00004321,YOU BOUGHT,WMT,1,60,-60\n01/02/2024,Z00009999,YOU BOUGHT,WMT,1,60,-60\n"
     found = imports.preview(conn, text)
     assert [r.account_id for r in found.new] == ["demo-fid"] and found.no_account == {"ends in 9999": 1}
 
