@@ -125,4 +125,4 @@ npm test --prefix web
 
 Tests use made-up numbers and never go on the network.
 
-This is a personal project, not financial or tax advice.
+This is a personal project, not financial or tax advice. Released under the [MIT License](LICENSE).
