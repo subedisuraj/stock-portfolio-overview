@@ -5,9 +5,11 @@ fell and Claude's verdict. Neither ever gets a balance, a holding, a cost or a n
 """
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import sqlite3
+import tempfile
 from collections import defaultdict
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -108,43 +110,66 @@ class StopReading(Exception):
     """No point in asking about the other tickers in this run. The message is safe to log."""
 
 
-class Claude:
-    def __init__(self, key: str, model: str):
-        import anthropic
+# The app's own keys, and API keys that would be used instead of the subscription. Claude Code never sees them.
+HIDDEN = ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "SNAPTRADE_CLIENT_ID", "SNAPTRADE_CONSUMER_KEY", "FINNHUB_API_KEY",
+          "FINNHUB_WEBHOOK_SECRET", "TIINGO_API_KEY", "APP_PASSWORD", "NTFY_TOPIC", "PHONE_HOST")
 
-        self._sdk, self.model = anthropic, model
-        self._client = anthropic.Anthropic(api_key=key, timeout=120)
+
+async def _ask(prompt: str, options):
+    """The final message of one Claude Code run."""
+    from claude_agent_sdk import ResultMessage, query
+
+    result = None
+    async with asyncio.timeout(180):
+        async for message in query(prompt=prompt, options=options):
+            if isinstance(message, ResultMessage):
+                result = message
+    return result
+
+
+class Claude:
+    """Claude Code through the Agent SDK, on this PC's own Claude sign-in. It has no tools, so news can't make it do anything."""
+
+    def __init__(self, model: str, ask: Callable = _ask):
+        self.model, self._ask = model, ask
+
+    def _options(self, folder: str):
+        from claude_agent_sdk import ClaudeAgentOptions
+
+        return ClaudeAgentOptions(
+            model=self.model, effort="medium", system_prompt=SYSTEM, max_turns=4,
+            output_format={"type": "json_schema", "schema": Read.model_json_schema()},
+            tools=[], setting_sources=[], mcp_servers={}, strict_mcp_config=True, cwd=folder,
+            env={name: "" for name in HIDDEN}, extra_args={"no-session-persistence": None})
 
     def read(self, f: Fallen, news: list[dict]) -> Read | None:
         """None when there is no usable answer this time."""
+        from claude_agent_sdk import ClaudeSDKError, CLINotFoundError, ResultError
+
         facts = {
             "ticker": f.symbol, "percent_below_52_week_high": f"{f.drop:.1f}", "last_close": f"{f.close:.2f}", "last_close_day": f.day.isoformat(),
             "highest_close": f"{f.high:.2f}", "highest_close_day": f.high_day.isoformat(), "news": news,
         }
-        # If a safety check declines the request, the API tries another model by itself. Haiku doesn't offer that.
-        extra = {} if "haiku" in self.model else {"fallbacks": "default", "betas": ["server-side-fallback-2026-07-01"]}
-        sdk = self._sdk
-        try:
-            r = self._client.beta.messages.create(
-                model=self.model, max_tokens=8000, system=SYSTEM,
-                output_config={"effort": "medium", "format": {"type": "json_schema", "schema": Read.model_json_schema()}},
-                messages=[{"role": "user", "content": json.dumps(facts, ensure_ascii=False)}], **extra)
-        except (sdk.AuthenticationError, sdk.PermissionDeniedError):
-            raise StopReading("Claude refused the key or its workspace") from None
-        except sdk.NotFoundError:
-            raise StopReading(f"Claude has no model called {self.model}") from None
-        except sdk.RateLimitError:
-            raise StopReading("Claude's rate limit was reached") from None
-        except sdk.BadRequestError:
-            raise StopReading("Claude did not accept the request. Check the credits and spending limit") from None
-        except sdk.APIStatusError as e:
-            raise StopReading(f"Claude answered with error {e.status_code}") from None
-        except sdk.APIConnectionError:
-            raise StopReading("Claude could not be reached") from None
-        if r.stop_reason != "end_turn":
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+            try:
+                r = asyncio.run(self._ask(json.dumps(facts, ensure_ascii=False), self._options(folder)))
+            except CLINotFoundError:
+                raise StopReading("Claude Code was not found") from None
+            except ResultError as e:
+                data = getattr(e, "data", None) or {}
+                if data.get("stop_reason") == "refusal" or data.get("subtype") in ("error_max_turns", "error_max_structured_output_retries"):
+                    return None
+                raise StopReading("Claude Code could not answer. Check its sign-in and your plan's limits") from None
+            except TimeoutError:
+                raise StopReading("Claude Code took too long") from None
+            except ClaudeSDKError as e:
+                raise StopReading(f"Claude Code failed ({type(e).__name__})") from None
+        if r is None or r.stop_reason == "refusal" or r.subtype in ("error_max_turns", "error_max_structured_output_retries"):
             return None
+        if r.is_error:
+            raise StopReading("Claude Code could not answer. Check its sign-in and your plan's limits")
         try:
-            return Read.model_validate_json("".join(b.text for b in r.content if b.type == "text"))
+            return Read.model_validate(r.structured_output)
         except ValidationError:
             return None
 

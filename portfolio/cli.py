@@ -89,7 +89,7 @@ def check_alerts(settings: Settings, conn, today: date) -> bool:
     try:
         model = conn.execute("SELECT value FROM settings WHERE key='claude_model'").fetchone()[0]
         line = alerts.check(conn, today, Finnhub(settings.finnhub_api_key).news if settings.finnhub_api_key else None,
-                            alerts.Claude(settings.anthropic_api_key, model) if settings.anthropic_api_key else None, _phone(settings))
+                            alerts.Claude(model) if settings.claude_reads else None, _phone(settings))
     except Exception as e:  # noqa: BLE001
         logging.getLogger(__name__).error("alert check failed: %s", type(e).__name__)
         print(f"alert check failed ({type(e).__name__})", file=sys.stderr)

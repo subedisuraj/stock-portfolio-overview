@@ -32,7 +32,7 @@ class Settings:
     app_password: str = field(default="", repr=False)
     phone_host: str = ""             # this PC's Tailscale name. Only used together with a password
     backup_copy_dir: Path | None = None      # a folder that Google Drive keeps in the cloud
-    anthropic_api_key: str = field(default="", repr=False)
+    claude_reads: bool = False       # uses this PC's own Claude Code sign-in
     ntfy_topic: str = field(default="", repr=False)
     ntfy_server: str = "https://ntfy.sh"
 
@@ -59,7 +59,7 @@ def load_settings(env_file: Path | None = None) -> Settings:
         app_password=os.environ.get("APP_PASSWORD", "").strip(),
         phone_host=os.environ.get("PHONE_HOST", "").strip().lower(),
         backup_copy_dir=Path(copy_dir) if (copy_dir := os.environ.get("BACKUP_COPY_DIR", "").strip().strip('"')) else None,
-        anthropic_api_key=os.environ.get("ANTHROPIC_API_KEY", "").strip(),
+        claude_reads=os.environ.get("CLAUDE_READS", "").strip().lower() in ("yes", "true", "on", "1"),
         ntfy_topic=os.environ.get("NTFY_TOPIC", "").strip(),
         ntfy_server=os.environ.get("NTFY_SERVER", "").strip() or "https://ntfy.sh",
     )

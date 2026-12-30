@@ -149,7 +149,7 @@ def create_app(settings: Settings, today: Callable[[], date] = today_central,
 
     @app.get("/api/alerts")
     def alerts(conn: Conn):
-        return {**views.alerts(conn, today()), "claude": bool(settings.anthropic_api_key), "phone": bool(settings.ntfy_topic)}
+        return {**views.alerts(conn, today()), "claude": settings.claude_reads, "phone": bool(settings.ntfy_topic)}
 
     @app.put("/api/alerts/limit", dependencies=[Depends(from_app)])
     def save_limit(body: DropLimit):

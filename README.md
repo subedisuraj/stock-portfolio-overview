@@ -59,14 +59,15 @@ To take it off the phone, run `tailscale serve --https=8787 off`.
 
 ### Alerts
 
-Set `ANTHROPIC_API_KEY` and `NTFY_TOPIC` in `.env`, and subscribe to the same topic in the ntfy app. Then test it:
+Set `CLAUDE_READS=yes` and `NTFY_TOPIC` in `.env`, and subscribe to the same topic in the ntfy app. Then test it:
 
 ```powershell
 .venv\Scripts\python -m portfolio test-alert
 ```
 
-Without them, the Alerts tab still shows fallen stocks and possible wash sales. Requests to Claude use server-side fallbacks: if a safety
-check declines one, the API tries another Claude model. The model name is the `claude_model` row in the `settings` table.
+Without them, the Alerts tab still shows fallen stocks and possible wash sales. Claude's reads go through the Claude Agent SDK with your own
+Claude Code sign-in on this PC (`claude auth login`), so they count toward your Claude plan and need no API key. Claude runs with every tool
+turned off. The model name is the `claude_model` row in the `settings` table.
 
 ### Older history and backups
 
